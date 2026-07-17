@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Fahad — AI / ML Engineer</title>
+<meta name="description" content="Portfolio of Muhammad Fahad, AI/ML Engineer specializing in computer vision and full-stack systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0e13;
+    --bg-raised: #101720;
+    --bg-raised-2: #151e29;
+    --line: #24303c;
+    --line-bright: #37495a;
+    --text: #e9eef2;
+    --text-dim: #8fa1b0;
+    --text-faint: #566876;
+    --accent: #6ee7d5;
+    --accent-dim: #3f7f78;
+    --tag: #ff8f5e;
+    --tag-dim: #7a4f38;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(110,231,213,0.06), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(255,143,94,0.04), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono{ font-family: 'JetBrains Mono', monospace; }
+  .display{ font-family: 'Archivo', sans-serif; }
+
+  a{ color: inherit; }
+
+  ::selection{ background: var(--accent); color: #04120f; }
+
+  /* ---------- scanline texture ---------- */
+  .grain{
+    position: fixed; inset:0; pointer-events:none; z-index: 40;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode: overlay;
+  }
+
+  /* ---------- top status bar ---------- */
+  .statusbar{
+    position: sticky; top:0; z-index: 30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px clamp(20px, 5vw, 64px);
+    background: rgba(10,14,19,0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .statusbar .rec{
+    display:flex; align-items:center; gap:8px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--tag);
+    box-shadow: 0 0 0 0 rgba(255,143,94,0.6);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow: 0 0 0 0 rgba(255,143,94,0.55); }
+    70%{ box-shadow: 0 0 0 7px rgba(255,143,94,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(255,143,94,0); }
+  }
+  .statusbar nav{ display:flex; gap: clamp(14px, 2.4vw, 28px); }
+  .statusbar nav a{
+    text-decoration:none; color: var(--text-dim); text-transform: uppercase;
+    transition: color .15s ease;
+  }
+  .statusbar nav a:hover, .statusbar nav a:focus-visible{ color: var(--accent); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding: clamp(70px,12vw,130px) clamp(20px,5vw,64px) clamp(60px,8vw,100px);
+    max-width: 1180px; margin: 0 auto;
+  }
+  .frame-tag{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--accent); border:1px solid var(--accent-dim);
+    background: rgba(110,231,213,0.06);
+    padding: 5px 10px; border-radius: 3px; margin-bottom: 28px;
+  }
+  .hero-detect{
+    position:relative;
+    display:inline-block;
+    padding: 6px 2px;
+  }
+  .hero h1{
+    font-family:'Archivo', sans-serif;
+    font-weight:800;
+    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin: 0;
+    position:relative;
+  }
+  .hero-box{
+    position:absolute; inset: -14px -10px -10px -10px;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+    pointer-events:none;
+    opacity:0;
+    animation: draw-in .7s cubic-bezier(.2,.8,.3,1) .35s forwards;
+  }
+  .hero-box::before{
+    content:"ENGINEER · 88.3% MATCH";
+    position:absolute; top:-11px; left: 8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size: 11px; letter-spacing: .06em;
+    background: var(--bg); color: var(--accent);
+    padding: 0 6px;
+  }
+  .hero-box::after{
+    content:"";
+    position:absolute; width:8px; height:8px;
+    right:-1px; bottom:-1px;
+    border-right: 1.5px solid var(--accent);
+    border-bottom: 1.5px solid var(--accent);
+  }
+  @keyframes draw-in{
+    from{ opacity:0; transform: scale(0.97); }
+    to{ opacity:1; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero-box{ animation: none; opacity:1; }
+    .dot{ animation:none; }
+  }
+
+  .hero-role{
+    margin-top: 30px;
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    color: var(--text-dim);
+    max-width: 640px;
+    line-height: 1.6;
+  }
+  .hero-role strong{ color: var(--text); font-weight:600; }
+
+  .hero-stats{
+    display:flex; flex-wrap:wrap; gap: 14px;
+    margin-top: 40px;
+  }
+  .stat-chip{
+    display:flex; flex-direction:column; gap:4px;
+    border:1px solid var(--line); border-radius:4px;
+    padding: 10px 16px; background: var(--bg-raised);
+  }
+  .stat-chip .num{ font-family:'JetBrains Mono',monospace; font-size: 1.3rem; color: var(--accent); font-weight:600; }
+  .stat-chip .lbl{ font-size: 11px; letter-spacing:.08em; text-transform:uppercase; color: var(--text-faint); }
+
+  .hero-links{
+    display:flex; flex-wrap:wrap; gap:14px;
+    margin-top: 44px;
+  }
+  .btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size: 13px; letter-spacing:.03em;
+    padding: 12px 20px; border-radius:3px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition: all .15s ease;
+    border:1px solid transparent;
+  }
+  .btn-primary{ background: var(--accent); color:#04120f; font-weight:600; }
+  .btn-primary:hover{ background:#8bf0e1; transform: translateY(-1px); }
+  .btn-ghost{ border-color: var(--line-bright); color: var(--text); }
+  .btn-ghost:hover{ border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- section shell ---------- */
+  section{ max-width: 1180px; margin: 0 auto; padding: clamp(50px,7vw,90px) clamp(20px,5vw,64px); }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size: 12px; letter-spacing:.12em; text-transform:uppercase;
+    color: var(--text-faint);
+    display:flex; align-items:center; gap:12px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::after{ content:""; flex:1; height:1px; background: var(--line); }
+  .sec-title{
+    font-family:'Archivo',sans-serif; font-weight:700;
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+    margin: 0 0 20px 0; letter-spacing:-0.01em;
+  }
+  .sec-lead{ color: var(--text-dim); max-width: 700px; line-height:1.7; font-size:1.02rem; }
+
+  /* ---------- about ---------- */
+  .about-grid{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap: 48px;
+    margin-top: 36px;
+  }
+  @media (max-width: 800px){ .about-grid{ grid-template-columns: 1fr; } }
+  .about-grid p{ color: var(--text-dim); line-height:1.8; margin: 0 0 16px 0; }
+  .about-grid p strong{ color: var(--text); }
+  .facts{ border:1px solid var(--line); border-radius:6px; background: var(--bg-raised); padding: 22px 24px; }
+  .facts dt{ font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color: var(--text-faint); margin-top: 16px; }
+  .facts dt:first-child{ margin-top:0; }
+  .facts dd{ margin: 4px 0 0 0; color: var(--text); font-size: .96rem; line-height:1.5; }
+
+  /* ---------- projects ---------- */
+  .project{
+    position:relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--bg-raised), var(--bg-raised-2));
+    padding: clamp(22px,3vw,34px);
+    margin-bottom: 22px;
+    transition: border-color .2s ease;
+  }
+  .project:hover{ border-color: var(--line-bright); }
+  .project-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap: 20px; flex-wrap:wrap;
+    margin-bottom: 14px;
+  }
+  .project-title{ font-family:'Archivo',sans-serif; font-weight:700; font-size: 1.35rem; margin:0; }
+  .project-tag{
+    font-family:'JetBrains Mono',monospace; font-size: 11px; letter-spacing:.06em;
+    color: var(--tag); border:1px solid var(--tag-dim); background: rgba(255,143,94,0.06);
+    padding: 4px 9px; border-radius:3px; white-space:nowrap;
+  }
+  .project-desc{ color: var(--text-dim); line-height:1.7; margin: 0 0 18px 0; max-width: 760px; }
+  .project-meta{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 18px; }
+  .pill{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px;
+    color: var(--text-dim); border:1px solid var(--line); border-radius:20px;
+    padding: 4px 11px;
+  }
+  .project-metrics{ display:flex; flex-wrap:wrap; gap: 26px; margin-bottom: 18px; }
+  .metric .num{ font-family:'JetBrains Mono',monospace; color: var(--accent); font-weight:600; font-size:1.15rem; }
+  .metric .lbl{ font-size: 11px; color: var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
+  .project-links{ display:flex; gap: 18px; }
+  .project-links a{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color: var(--accent);
+    text-decoration:none; display:flex; align-items:center; gap:6px;
+    border-bottom: 1px solid transparent;
+  }
+  .project-links a:hover{ border-bottom-color: var(--accent); }
+
+  /* ---------- skills ---------- */
+  .skill-groups{ display:grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 22px; margin-top: 32px; }
+  .skill-group{ border:1px solid var(--line); border-radius:6px; padding: 20px 22px; background: var(--bg-raised); }
+  .skill-group h4{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+    color: var(--accent); margin:0 0 14px 0;
+  }
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:7px; }
+  .skill-tags span{
+    font-size: 12.5px; color: var(--text-dim); border:1px solid var(--line);
+    border-radius:3px; padding: 4px 8px;
+  }
+
+  /* ---------- certs ---------- */
+  .cert{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); flex-wrap:wrap;
+  }
+  .cert:last-child{ border-bottom: 1px solid var(--line); }
+  .cert-title{ font-weight:600; margin:0 0 4px 0; }
+  .cert-org{ font-size:13px; color: var(--text-faint); }
+  .cert-date{ font-family:'JetBrains Mono',monospace; font-size:12px; color: var(--text-dim); white-space:nowrap; }
+
+  /* ---------- contact / footer ---------- */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: clamp(50px,7vw,80px) clamp(20px,5vw,64px) 40px;
+    text-align:center;
+  }
+  footer .sec-title{ margin-bottom: 10px; }
+  .contact-links{ display:flex; justify-content:center; gap: 16px; flex-wrap:wrap; margin-top: 34px; }
+  .foot-note{ margin-top: 60px; font-size:11.5px; color: var(--text-faint); font-family:'JetBrains Mono',monospace; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="statusbar">
+  <div class="rec"><span class="dot"></span> live feed — lahore, pk</div>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#certifications">Certs</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="frame-tag mono">FRAME_001 · SUBJECT DETECTED</div>
+  <div class="hero-detect">
+    <h1>Muhammad<br>Fahad</h1>
+    <div class="hero-box" aria-hidden="true"></div>
+  </div>
+  <p class="hero-role">
+    <strong>AI / ML Engineer</strong> building full-stack systems that go from trained model to production interface. BS in Artificial Intelligence, focused on computer vision, backend architecture, and shipping things that actually run.
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat-chip"><span class="num mono">88.3%</span><span class="lbl">Detection accuracy, IVSS</span></div>
+    <div class="stat-chip"><span class="num mono">99.5%</span><span class="lbl">Uptime, 72hr stress test</span></div>
+    <div class="stat-chip"><span class="num mono">3</span><span class="lbl">Shipped projects</span></div>
+  </div>
+
+  <div class="hero-links">
+    <a class="btn btn-primary" href="#work">View Work →</a>
+    <a class="btn btn-ghost" href="https://github.com/fadich-pk" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn btn-ghost" href="mailto:muhammadfahad2401.pk@gmail.com">Email ↗</a>
+  </div>
+</header>
+
+<section id="about">
+  <div class="eyebrow">FRAME_002 · ABOUT</div>
+  <h2 class="sec-title">Trained on real systems, not just tutorials.</h2>
+  <div class="about-grid">
+    <div>
+      <p>I graduated with a <strong>BS in Artificial Intelligence</strong> from The Islamia University of Bahawalpur, but most of what I know came from building things that had to actually work under pressure, not just pass a notebook cell.</p>
+      <p>My flagship project, an intelligent surveillance system, took me through the full lifecycle: model architecture, backend infrastructure, database design, and a 72-hour stress test to prove it wouldn't fall over. That end-to-end mindset, care about the model <em>and</em> the system it lives in, is how I approach every project since.</p>
+      <p>I'm currently based in Lahore, actively looking for roles where I can keep building at that intersection of machine learning and software engineering.</p>
+    </div>
+    <dl class="facts">
+      <dt>Education</dt>
+      <dd>BS, Artificial Intelligence — IUB (2022–2026)</dd>
+      <dt>Core Stack</dt>
+      <dd>Python, TensorFlow, Django, OpenCV, MySQL</dd>
+      <dt>Also Comfortable With</dt>
+      <dd>JavaScript, Node.js, Express, REST APIs</dd>
+      <dt>Location</dt>
+      <dd>Lahore, Punjab, Pakistan</dd>
+      <dt>Languages</dt>
+      <dd>English, Urdu, Punjabi</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="work">
+  <div class="eyebrow">FRAME_003 · TRACKED OBJECTS</div>
+  <h2 class="sec-title">Selected work</h2>
+  <p class="sec-lead">Two systems, two different problems: real-time computer vision, and natural language classification.</p>
+
+  <div style="margin-top:36px;">
+
+    <div class="project">
+      <div class="project-head">
+        <h3 class="project-title">Intelligent Video Surveillance System (IVSS)</h3>
+        <span class="project-tag mono">FLAGSHIP PROJECT</span>
+      </div>
+      <p class="project-desc">
+        A dual-model AI surveillance system combining a spatial autoencoder for unsupervised anomaly detection with YOLOv8 for real-time object recognition, classifying events into violence, abandoned objects, suspicious activity, and normal. Owned end-to-end: architecture, training, full-stack build, and final committee presentation.
+      </p>
+      <div class="project-meta">
+        <span class="pill">Python</span><span class="pill">TensorFlow</span><span class="pill">YOLOv8</span>
+        <span class="pill">Django</span><span class="pill">MySQL</span><span class="pill">WebSockets</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric"><div class="num mono">88.3%</div><div class="lbl">Detection accuracy</div></div>
+        <div class="metric"><div class="num mono">15+ FPS</div><div class="lbl">Real-time processing</div></div>
+        <div class="metric"><div class="num mono">&lt;200ms</div><div class="lbl">Detection latency</div></div>
+        <div class="metric"><div class="num mono">87%</div><div class="lbl">Code coverage</div></div>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/fadich-pk/IVSS-Project" target="_blank" rel="noopener">View Repository ↗</a>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <h3 class="project-title">Movie Sentiment Analysis System</h3>
+        <span class="project-tag mono">NLP</span>
+      </div>
+      <p class="project-desc">
+        A machine learning system classifying movie reviews as positive or negative, trained on 50,000 reviews from the IMDb dataset. Compared three classifiers head-to-head after full text preprocessing, tokenization, stop-word removal, stemming, and lemmatization, then selected the strongest performer.
+      </p>
+      <div class="project-meta">
+        <span class="pill">Python</span><span class="pill">Scikit-Learn</span><span class="pill">TF-IDF</span>
+        <span class="pill">SVM</span><span class="pill">Logistic Regression</span>
+      </div>
+      <div class="project-metrics">
+        <div class="metric"><div class="num mono">86%</div><div class="lbl">Accuracy — SVM</div></div>
+        <div class="metric"><div class="num mono">85%</div><div class="lbl">Accuracy — Log. Reg.</div></div>
+        <div class="metric"><div class="num mono">50k</div><div class="lbl">Reviews processed</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="skills">
+  <div class="eyebrow">FRAME_004 · CAPABILITIES</div>
+  <h2 class="sec-title">Skills</h2>
+  <div class="skill-groups">
+    <div class="skill-group">
+      <h4>Languages</h4>
+      <div class="skill-tags">
+        <span>Python</span><span>JavaScript</span><span>HTML</span><span>CSS</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h4>AI / ML</h4>
+      <div class="skill-tags">
+        <span>Machine Learning</span><span>Deep Learning</span><span>Computer Vision</span><span>NLP</span><span>Model Optimization</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h4>Frameworks</h4>
+      <div class="skill-tags">
+        <span>TensorFlow</span><span>Django</span><span>OpenCV</span><span>Scikit-Learn</span><span>Express.js</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h4>Data & Infra</h4>
+      <div class="skill-tags">
+        <span>MySQL</span><span>Git</span><span>REST APIs</span><span>Data Visualization</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="certifications">
+  <div class="eyebrow">FRAME_005 · VERIFIED CREDENTIALS</div>
+  <h2 class="sec-title">Certifications</h2>
+
+  <div class="cert">
+    <div>
+      <p class="cert-title">Mastering MCSA for Secure Windows Environments</p>
+      <p class="cert-org">Department of Information Security, IUB — Windows Server 2016, Active Directory, DHCP, DNS, GPOs, VPN, RAID</p>
+    </div>
+    <div class="cert-date mono">MAY 2024</div>
+  </div>
+  <div class="cert">
+    <div>
+      <p class="cert-title">Digital Forensics & Disk Image Analysis Lab</p>
+      <p class="cert-org">Department of Information Security, IUB — Chain of custody, hashing, imaging, Autopsy forensic analysis</p>
+    </div>
+    <div class="cert-date mono">MAY 2024</div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="eyebrow" style="justify-content:center;">FRAME_006 · END OF FEED</div>
+  <h2 class="sec-title">Let's build something.</h2>
+  <p class="sec-lead" style="margin:0 auto;">Open to AI/ML, computer vision, and full-stack roles. Based in Lahore, available to relocate or work on-site.</p>
+
+  <div class="contact-links">
+    <a class="btn btn-primary" href="mailto:muhammadfahad2401.pk@gmail.com">Email Me ↗</a>
+    <a class="btn btn-ghost" href="https://github.com/fadich-pk" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn btn-ghost" href="https://linkedin.com/in/muhammad-fahad-b85835346" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a class="btn btn-ghost" href="tel:+923089496952">+92 308 9496952</a>
+  </div>
+
+  <div class="foot-note">© 2026 MUHAMMAD FAHAD — LAHORE, PK</div>
+</footer>
+
+</body>
+</html>
